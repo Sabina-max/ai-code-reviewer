@@ -35,14 +35,27 @@ def test_reject_too_many_lines(client):
 
 
 # 4. Успешное создание ревью при валидном ответе LLM
-def test_create_review_success(client):
+@patch("app.clients.llm_client.DeepSeekClient.analyze_code", new_callable=AsyncMock)
+def test_create_review_success(mock_analyze, client):
+    mock_analyze.return_value = {
+        "summary": "Good code",
+        "overall_risk": "low",
+        "score": 95,
+        "issues": [],
+        "strengths": ["Readable"],
+        "tests_to_add": [],
+        "assumptions": []
+    }
+
     payload = {
         "title": "Email Validator",
         "language": "python",
         "code": "def is_valid(email):\n    return '@' in email",
         "context": "Untrusted input"
     }
+
     response = client.post("/api/v1/reviews/", json=payload)
+
     assert response.status_code == 201
     data = response.json()
     assert data["title"] == "Email Validator"
