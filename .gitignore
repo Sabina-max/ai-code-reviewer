@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# SQLite / БД
+*.db
+*.sqlite3
+
+# Тесты и окружение
+.pytest_cache/
+.coverage
+.env
